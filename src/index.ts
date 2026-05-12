@@ -12,9 +12,24 @@ app.get("/", (req: Request, res: Response) => {
   res.json({ message: "Bookmark API is running" });
 });
 
-// GET all bookmarks
+// GET all bookmarks with optional filtering and search
 app.get("/bookmarks", async (req: Request, res: Response) => {
-  const bookmarks = await prisma.bookmark.findMany();
+  const { tag, search } = req.query;
+
+  const bookmarks = await prisma.bookmark.findMany({
+    where: {
+      AND: [
+        tag ? { tags: { contains: tag as string } } : {},
+        search ? {
+          OR: [
+            { title: { contains: search as string } },
+            { url: { contains: search as string } },
+          ]
+        } : {},
+      ]
+    }
+  });
+
   res.json(bookmarks);
 });
 
